@@ -72,7 +72,7 @@ Ortam değişkenleri tanımlı değilse giriş bölümü görünmez ve uygulama 
 2. GitHub'da bir OAuth uygulaması oluştur; callback adresi `https://<proje>.supabase.co/auth/v1/callback`.
 3. Client ID ve Client Secret'ı Supabase'de **Authentication > Providers > GitHub** bölümüne gir.
 4. Sitenin adresini Supabase'de **Authentication > URL Configuration** içinde Site URL ve Redirect URLs alanlarına ekle.
-5. `.env.example` dosyasındaki değişkenleri yayın ortamında (ve yerelde `.env.local` içinde) tanımla.
+5. `.env` dosyasındaki değerleri kendi projeninkilerle değiştir. Yalnızca sende geçerli değerler için `.env.local` kullan.
 
 `VITE_` ile başlayan değerler tarayıcıya gider. Bu yüzden yalnızca publishable (anon) anahtar kullanılır; secret ya da service_role anahtarı yazılmaz.
 
