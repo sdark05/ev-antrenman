@@ -605,3 +605,15 @@ legend {
   border-color: #3a353a;
   color: #fff;
 }
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 40px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.legal p {
+  flex-basis: 100%;
+}

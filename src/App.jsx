@@ -175,6 +175,7 @@ export default function App() {
     );
   }
 
+  const legalAnchor = language === 'en' ? '#en' : '';
   const shared = { settings, sessions, program, onSwap: swapExercise };
   return (
     <>
@@ -230,6 +231,11 @@ export default function App() {
           />
         )}
       </main>
+      <footer className="container legal">
+        <p>{t('legal.about')}</p>
+        <a href={`./gizlilik.html${legalAnchor}`}>{t('legal.privacy')}</a>
+        <a href={`./kosullar.html${legalAnchor}`}>{t('legal.terms')}</a>
+      </footer>
     </>
   );
 }

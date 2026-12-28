@@ -345,4 +345,8 @@ export default {
   'account.signOutNote': 'Signing out removes your records from this device; they stay in your account.',
   'account.delete': 'Delete account',
   'account.deleteConfirm': 'Delete permanently?',
+
+  'legal.about': 'Evde Antrenman builds home workout programs around your goal and equipment.',
+  'legal.privacy': 'Privacy policy',
+  'legal.terms': 'Terms of use',
 };

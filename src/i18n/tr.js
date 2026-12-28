@@ -342,4 +342,8 @@ export default {
   'account.signOutNote': 'Çıkış yapınca kayıtların bu cihazdan kaldırılır, hesabında kalır.',
   'account.delete': 'Hesabı sil',
   'account.deleteConfirm': 'Kalıcı olarak silinsin mi?',
+
+  'legal.about': 'Evde Antrenman, hedefine ve ekipmanına göre ev antrenmanı programı hazırlar.',
+  'legal.privacy': 'Gizlilik politikası',
+  'legal.terms': 'Kullanım koşulları',
 };
