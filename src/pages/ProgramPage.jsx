@@ -2,7 +2,7 @@ import ExerciseRow from '../components/ExerciseRow.jsx';
 import { t } from '../i18n/index.js';
 import { getWorkoutName } from '../lib/content.js';
 
-export default function ProgramPage({ program, settings, sessions, onPickDay, onShuffle, onSwap }) {
+export default function ProgramPage({ program, settings, sessions, onPickDay, onShuffle, onSwap, onOpenLibrary }) {
   return (
     <section className="container">
       <div className="page-head">
@@ -12,7 +12,10 @@ export default function ProgramPage({ program, settings, sessions, onPickDay, on
             {t('program.intro', { plan: t(`plan.${settings.goal}.name`), days: settings.days, time: settings.time })}
           </p>
         </div>
-        <button onClick={onShuffle}>{t('program.shuffle')}</button>
+        <div className="row">
+          <button onClick={onShuffle}>{t('program.shuffle')}</button>
+          <button onClick={onOpenLibrary}>{t('library.open')}</button>
+        </div>
       </div>
       <div className="days">
         {program.days.map((day) => (

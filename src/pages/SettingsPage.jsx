@@ -128,7 +128,19 @@ export default function SettingsPage({ settings, onChange, onOpenPlans, onOpenTo
             onChange={set('equipment')}
           />
           {settings.equipment.includes('dumbbell') && (
-            <DumbbellList dumbbells={settings.dumbbells} onChange={set('dumbbells')} />
+            <>
+              <OptionGroup
+                title={t('settings.pair')}
+                hint={t('settings.pairHint')}
+                options={[
+                  [false, t('settings.pairTwo')],
+                  [true, t('settings.pairOne')],
+                ]}
+                value={settings.singleDumbbell}
+                onChange={set('singleDumbbell')}
+              />
+              <DumbbellList dumbbells={settings.dumbbells} onChange={set('dumbbells')} />
+            </>
           )}
           <OptionGroup
             title={t('settings.step')}

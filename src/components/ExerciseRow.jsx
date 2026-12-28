@@ -1,6 +1,6 @@
 import { t } from '../i18n/index.js';
 import { getExercise } from '../lib/content.js';
-import { getCandidates, getSwapKey } from '../lib/generator.js';
+import { getCandidates, getSwapKey, isPerSide } from '../lib/generator.js';
 import { suggestNext } from '../lib/progression.js';
 import MoveRow from './MoveRow.jsx';
 
@@ -10,7 +10,7 @@ export default function ExerciseRow({ item, day, program, settings, sessions, on
   const next = suggestNext(item, settings, sessions, program.deload);
   const inDay = new Set(day.items.map((i) => i.exerciseId));
   const options = getCandidates(item.pattern, settings).filter((e) => e.id === exercise.id || !inDay.has(e.id));
-  const details = [...exercise.muscles.map((m) => t(`muscle.${m}`)), ...(exercise.perSide ? [t('move.perSide')] : [])];
+  const details = [...exercise.muscles.map((m) => t(`muscle.${m}`)), ...(isPerSide(item) ? [t('move.perSide')] : [])];
 
   return (
     <MoveRow
@@ -27,6 +27,7 @@ export default function ExerciseRow({ item, day, program, settings, sessions, on
         {next.weight !== '' && <b>{t('move.target', next)} </b>}
         {t(next.message.key, next.message.params)} {t('move.rest', { seconds: item.rest })}
       </p>
+      {item.grip && <p className="tip">{t(`grip.${item.grip}`)}</p>}
       {options.length > 1 && (
         <label>
           {t('move.swap')}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import AccountPanel from '../components/AccountPanel.jsx';
 import BackupPanel from '../components/BackupPanel.jsx';
 import ConfirmButton from '../components/ConfirmButton.jsx';
+import MuscleLoad from '../components/MuscleLoad.jsx';
 import { t } from '../i18n/index.js';
 import { getExercise, getWorkoutName } from '../lib/content.js';
 import { formatDate, formatNumber, parseNumber, startOfWeek, toDateKey } from '../lib/format.js';
@@ -232,6 +233,10 @@ export default function ProfilePage({
             <h2>{t('progress.weekly')}</h2>
             <p className="muted">{t('progress.goal', { days: settings.days })}</p>
             <WeeklyChart sessions={sessions} goal={settings.days} />
+          </div>
+          <div>
+            <h2>{t('load.title')}</h2>
+            <MuscleLoad sessions={sessions} />
           </div>
           <div>
             <h2>{t('progress.lifts')}</h2>

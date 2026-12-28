@@ -2,6 +2,8 @@ import { COOL_DOWN } from '../data/stretches.js';
 import { useTimer } from '../hooks/useTimer.js';
 import { t } from '../i18n/index.js';
 import { getExercise } from '../lib/content.js';
+import { isPerSide } from '../lib/generator.js';
+import { getRemainingMinutes, shortenWorkout } from '../lib/timeCrunch.js';
 import { getRampUpSet, getTotalMinutes, getWarmUp } from '../lib/warmUp.js';
 import ConfirmButton from './ConfirmButton.jsx';
 import GuidedMoves from './GuidedMoves.jsx';
@@ -79,6 +81,10 @@ export default function WorkoutPlayer({ workout, settings, onChange, onFinish, o
     else timer.stop();
   }
 
+  const shorter = item && shortenWorkout(workout);
+  const minutesLeft = item && getRemainingMinutes(workout);
+  const shorterMinutes = item && getRemainingMinutes(shorter);
+
   const holdSeconds = item && (Number(item.sets.find((s) => !s.done)?.reps) || item.min);
   let nextLabel = 'player.next';
   if (step === WARM_UP_STEP) nextLabel = 'player.start';
@@ -130,7 +136,7 @@ export default function WorkoutPlayer({ workout, settings, onChange, onFinish, o
                 min: item.min,
                 max: item.max,
                 timed: exercise.timed,
-                perSide: exercise.perSide,
+                perSide: isPerSide(item),
               })}
             </p>
           </div>
@@ -144,6 +150,7 @@ export default function WorkoutPlayer({ workout, settings, onChange, onFinish, o
           <p className="tip">
             {typeof item.message === 'string' ? item.message : t(item.message.key, item.message.params)}
           </p>
+          {item.grip && <p className="tip">{t(`grip.${item.grip}`)}</p>}
           <div>
             {item.sets.map((set, index) => (
               <SetRow
@@ -170,6 +177,22 @@ export default function WorkoutPlayer({ workout, settings, onChange, onFinish, o
             )}
           </div>
           <MoveGuide move={exercise} />
+          {shorterMinutes < minutesLeft && (
+            <div className="row">
+              <ConfirmButton
+                confirmText={t('crunch.confirm', { from: minutesLeft, to: shorterMinutes })}
+                onConfirm={() => onChange({ ...shorter, shortened: true })}
+              >
+                {t('crunch.button')}
+              </ConfirmButton>
+              <span className="muted">{t('crunch.left', { minutes: minutesLeft })}</span>
+            </div>
+          )}
+          {workout.shortened && (
+            <p className="muted" role="status">
+              {t('crunch.done', { minutes: minutesLeft })}
+            </p>
+          )}
         </>
       )}
 

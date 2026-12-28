@@ -11,13 +11,14 @@ import { getExercise } from './lib/content.js';
 import { formatNumber, parseNumber } from './lib/format.js';
 import { buildFocusWorkout, getProgram } from './lib/generator.js';
 import { suggestNext } from './lib/progression.js';
+import LibraryPage from './pages/LibraryPage.jsx';
 import PlansPage from './pages/PlansPage.jsx';
 import ProgramPage from './pages/ProgramPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
 import TodayPage from './pages/TodayPage.jsx';
 
-const PAGES = ['today', 'plans', 'program', 'progress', 'settings'];
+const PAGES = ['today', 'plans', 'program', 'progress', 'settings']; // menüdekiler; 'library' Program sayfasından açılır
 const MAX_WORKOUT_MINUTES = 180;
 
 export default function App() {
@@ -179,7 +180,12 @@ export default function App() {
   const shared = { settings, sessions, program, onSwap: swapExercise };
   return (
     <>
-      <Navigation pages={PAGES} current={page} onChange={openPage} onChangeLanguage={changeLanguage} />
+      <Navigation
+        pages={PAGES}
+        current={page === 'library' ? 'program' : page}
+        onChange={openPage}
+        onChangeLanguage={changeLanguage}
+      />
       <main>
         {page === 'today' && (
           <TodayPage
@@ -203,6 +209,7 @@ export default function App() {
         {page === 'program' && (
           <ProgramPage
             {...shared}
+            onOpenLibrary={() => openPage('library')}
             onShuffle={() => changeSettings({ variation: (settings.variation + 1) % 6, swaps: {} })}
             onPickDay={(index) => {
               openPage('today');
@@ -211,6 +218,7 @@ export default function App() {
             }}
           />
         )}
+        {page === 'library' && <LibraryPage settings={settings} onBack={() => openPage('program')} />}
         {page === 'progress' && (
           <ProfilePage
             data={data}

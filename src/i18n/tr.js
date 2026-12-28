@@ -346,4 +346,42 @@ export default {
   'legal.about': 'Evde Antrenman, hedefine ve ekipmanına göre ev antrenmanı programı hazırlar.',
   'legal.privacy': 'Gizlilik politikası',
   'legal.terms': 'Kullanım koşulları',
+
+  'grip.oneArm': 'Tek dambılla: önce bir kolunla bütün tekrarları yap, sonra diğer kolunla.',
+  'grip.twoHands': 'Tek dambılla: dambılı iki elinle ortada, gövdene yakın tut.',
+
+  'crunch.button': 'Vaktim azaldı',
+  'crunch.left': ({ minutes }) => `Yaklaşık ${minutes} dk kaldı`,
+  'crunch.confirm': ({ from, to }) => `Kalan setleri azalt: ${from} dk yerine ${to} dk`,
+  'crunch.done': ({ minutes }) => `Kalan setler azaltıldı, yaklaşık ${minutes} dk kaldı. İstersen set ekleyebilirsin.`,
+
+  'load.title': 'Son 7 günde çalışan bölgeler',
+  'load.info': 'Set sayısı. Yardımcı kaslar yarım set sayılır; sarı belirginleştikçe set artar.',
+  'load.empty':
+    'Son 7 günde kayıtlı antrenman yok. Antrenman yaptıkça hangi bölgenin ne kadar çalıştığı burada görünür.',
+  'load.label': ({ muscles }) => `Son 7 gündeki setler: ${muscles}`,
+  'load.resting': 'dinleniyor',
+
+  'library.open': 'Tüm hareketler',
+  'library.title': 'Hareket sözlüğü',
+  'library.intro': 'Bütün hareketleri ara ve incele. Buradaki seçimler programını değiştirmez.',
+  'library.back': 'Programa dön',
+  'library.search': 'Hareket ara',
+  'library.placeholder': 'Örneğin squat',
+  'library.muscle': 'Bölge',
+  'library.joint': 'Zorlamasın',
+  'library.all': 'Hepsi',
+  'library.noJoint': 'Fark etmez',
+  'library.mine': 'Elimdeki ekipmanla',
+  'library.noEquipment': 'Ekipmansız',
+  'library.count': ({ count }) => `${count} hareket`,
+  'library.empty': 'Bu seçimlere uyan hareket yok. Seçimlerden birini değiştir.',
+  'library.clear': 'Seçimleri temizle',
+  'library.equipment': 'Ekipman:',
+  'library.strains': 'Yük bindirdiği bölge:',
+
+  'settings.pair': 'Dambılların çift mi?',
+  'settings.pairHint': 'Tek dambılın varsa çift isteyen hareketler çıkarılır ya da kolların sırayla çalışır.',
+  'settings.pairTwo': 'Çift',
+  'settings.pairOne': 'Tek dambıl',
 };

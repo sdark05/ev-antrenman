@@ -5,7 +5,7 @@ import { DAY_TEMPLATES, PLANS, SPLITS } from '../data/plans.js';
 export const WARM_UP_MINUTES = 5;
 export const COOL_DOWN_MINUTES = 3;
 const PREP_MINUTES = WARM_UP_MINUTES + COOL_DOWN_MINUTES;
-const SETUP_SECONDS = 30; // hareketler arası hazırlık
+export const SETUP_SECONDS = 30; // hareketler arası hazırlık
 const SECONDS_PER_REP = 3.5;
 const HOLD_RANGE = [20, 45];
 const CARDIO_RANGE = [30, 45];
@@ -29,6 +29,7 @@ export function isAvailable(exercise, settings) {
   return (
     exercise.level <= settings.level &&
     exercise.equipment.every((item) => settings.equipment.includes(item)) &&
+    !(settings.singleDumbbell && exercise.pair === 'skip') &&
     !exercise.strains.some((joint) => settings.avoid.includes(joint))
   );
 }
@@ -44,10 +45,13 @@ const byScore = (a, b) => score(b) - score(a);
 export const getCandidates = (pattern, settings) =>
   EXERCISES.filter((e) => e.pattern === pattern && isAvailable(e, settings)).sort(byScore);
 
-const secondsPerSet = (item) => {
+// Tek dambılla sırayla çalışılan hareketler de iki taraflı sayılır.
+export const isPerSide = (item) => Boolean(EXERCISE_BY_ID[item.exerciseId].perSide) || item.grip === 'oneArm';
+
+export const secondsPerSet = (item) => {
   const exercise = EXERCISE_BY_ID[item.exerciseId];
   const work = exercise.timed ? item.max : item.max * SECONDS_PER_REP;
-  return work * (exercise.perSide ? 2 : 1) + item.rest;
+  return work * (isPerSide(item) ? 2 : 1) + item.rest;
 };
 export const getDuration = (item) => item.sets * secondsPerSet(item) + SETUP_SECONDS;
 const totalSeconds = (items) => items.reduce((sum, item) => sum + getDuration(item), 0);
@@ -55,7 +59,7 @@ const toMinutes = (items) => Math.round(totalSeconds(items) / 60) + PREP_MINUTES
 
 export const getSwapKey = (settings, block, dayIndex, slot) => [settings.days, block, dayIndex, slot].join('_');
 
-function createItem(exercise, plan, slot, sets, extraRest) {
+function createItem(exercise, plan, slot, sets, settings) {
   const main = isMain(exercise.pattern);
   const reps = main ? plan.mainReps : plan.accessoryReps;
   const [min, max] = exercise.pattern === 'cardio' ? CARDIO_RANGE : exercise.timed ? HOLD_RANGE : reps;
@@ -66,8 +70,9 @@ function createItem(exercise, plan, slot, sets, extraRest) {
     main,
     min,
     max,
-    rest: (main ? plan.rest : Math.min(plan.rest, 60)) + extraRest,
+    rest: (main ? plan.rest : Math.min(plan.rest, 60)) + getExtraRest(settings),
     sets,
+    grip: settings.singleDumbbell ? exercise.pair : undefined, // tek dambılın nasıl tutulacağı
   };
 }
 
@@ -119,7 +124,7 @@ export function buildWeek(settings, block = 0, deload = false) {
       const exercise = candidates.find((e) => e.id === swappedId) ?? rotated;
 
       const item = fitToTime(
-        createItem(exercise, plan, slot, defaultSets(pattern, settings.level), getExtraRest(settings)),
+        createItem(exercise, plan, slot, defaultSets(pattern, settings.level), settings),
         totalSeconds(items),
         limit,
       );
@@ -172,7 +177,7 @@ export function buildFocusWorkout(settings, muscles, block = 0, deload = false) 
       const exercise = canSwap ? swapped : suggested;
 
       const item = fitToTime(
-        { ...createItem(exercise, plan, slot, Math.min(3, remaining), getExtraRest(settings)), muscle },
+        { ...createItem(exercise, plan, slot, Math.min(3, remaining), settings), muscle },
         totalSeconds(items),
         limit,
       );

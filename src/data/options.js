@@ -33,6 +33,7 @@ export const DEFAULT_SETTINGS = {
   emphasis: 'balanced',
   equipment: ['dumbbell', 'band', 'chair'],
   dumbbells: [],
+  singleDumbbell: false, // true: aynı kilodan yalnızca bir dambıl var
   weightStep: 2,
   avoid: [],
   variation: 0,

@@ -617,3 +617,28 @@ legend {
 .legal p {
   flex-basis: 100%;
 }
+
+/* Hareket sözlüğü */
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.filters .search {
+  grid-column: 1 / -1;
+}
+/* Bölge yükü */
+.muscle-load {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  margin-top: 12px;
+}
+.muscle-load .list {
+  margin: 0;
+}
+.muscle-load .list li {
+  padding: 5px 0;
+}

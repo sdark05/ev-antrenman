@@ -5,8 +5,7 @@ import { PLANS } from '../data/plans.js';
 import { t } from '../i18n/index.js';
 import { getWorkoutName, listMuscles } from '../lib/content.js';
 import { startOfWeek, toDateKey } from '../lib/format.js';
-
-const RECOVERY_MS = 48 * 60 * 60 * 1000;
+import { trainedRecently } from '../lib/muscleLoad.js';
 
 function getPlanStatus(goal, program) {
   const { weeks } = PLANS[goal];
@@ -24,12 +23,6 @@ function getWeekStatus(sessions, days) {
   else if (count >= days) status.push(t('today.doneWeek'));
   return status;
 }
-
-const trainedRecently = (muscle, sessions) =>
-  sessions.some(
-    (s) =>
-      Date.now() - s.at < RECOVERY_MS && s.exercises.some((e) => EXERCISE_BY_ID[e.exerciseId]?.muscles[0] === muscle),
-  );
 
 export default function TodayPage({
   workout,
