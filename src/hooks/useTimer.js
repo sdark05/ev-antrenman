@@ -18,6 +18,15 @@ export function useTimer() {
   const [timer, setTimer] = useState(null); // { endsAt, label }
   const [secondsLeft, setSecondsLeft] = useState(0);
   const audio = useRef(null);
+  const onDone = useRef(null);
+
+  // Süre dolunca ya da geçilince çalışır; onDone yeni bir sayaç başlatabilir.
+  const finish = useCallback(() => {
+    const next = onDone.current;
+    onDone.current = null;
+    setTimer(null);
+    next?.();
+  }, []);
 
   useEffect(() => {
     if (!timer) return undefined;
@@ -26,27 +35,31 @@ export function useTimer() {
       if (left > 0) {
         setSecondsLeft(left);
       } else {
-        setTimer(null);
         beep(audio.current);
+        finish();
       }
     };
     tick();
     const interval = setInterval(tick, 250);
     return () => clearInterval(interval);
-  }, [timer]);
+  }, [timer, finish]);
 
-  const start = useCallback((seconds, label) => {
+  const start = useCallback((seconds, label, whenDone = null) => {
     try {
       audio.current ??= new AudioContext(); // tarayıcı sese yalnızca tıklamadan sonra izin verir
       audio.current.resume();
     } catch {
       audio.current = null;
     }
+    onDone.current = whenDone;
     setSecondsLeft(seconds);
     setTimer({ endsAt: Date.now() + seconds * 1000, label });
   }, []);
-  const stop = useCallback(() => setTimer(null), []);
+  const stop = useCallback(() => {
+    onDone.current = null;
+    setTimer(null);
+  }, []);
   const extend = useCallback((seconds) => setTimer((t) => t && { ...t, endsAt: t.endsAt + seconds * 1000 }), []);
 
-  return { running: Boolean(timer), label: timer?.label, secondsLeft, start, stop, extend };
+  return { running: Boolean(timer), label: timer?.label, secondsLeft, start, stop, skip: finish, extend };
 }

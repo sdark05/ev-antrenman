@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { buildFocusWorkout, buildWeek, getProgram, isAvailable } from '../src/lib/generator.js';
 import { suggestNext } from '../src/lib/progression.js';
 import { EXERCISES, EXERCISE_BY_ID } from '../src/data/exercises.js';
-import { COOL_DOWN, WARM_UP } from '../src/data/stretches.js';
+import { COOL_DOWN, WARM_UP_POOL } from '../src/data/stretches.js';
 import { POSES } from '../src/data/poses.js';
 import { PLANS } from '../src/data/plans.js';
 import { DAY_COUNTS, DEFAULT_SETTINGS, EMPHASES, MUSCLES, TIMES } from '../src/data/options.js';
@@ -17,14 +17,14 @@ const session = (weight, reps, feel = 'right', at = 1) => ({
 });
 
 test('her hareketin çizimi var', () => {
-  for (const move of [...EXERCISES, ...WARM_UP, ...COOL_DOWN]) assert.ok(POSES[move.id], move.id);
+  for (const move of [...EXERCISES, ...WARM_UP_POOL, ...COOL_DOWN]) assert.ok(POSES[move.id], move.id);
 });
 
 test('program süreyi aşmaz ve yalnızca uygun hareketleri kullanır', () => {
   for (const goal of Object.keys(PLANS))
     for (const days of DAY_COUNTS)
       for (const time of TIMES)
-        for (const emphasis of Object.keys(EMPHASES))
+        for (const emphasis of EMPHASES)
           for (const equipment of [[], ['dumbbell', 'band', 'chair']]) {
             const s = settings({ goal, days, time, emphasis, equipment, avoid: ['knee'] });
             const week = buildWeek(s);
@@ -38,7 +38,7 @@ test('program süreyi aşmaz ve yalnızca uygun hareketleri kullanır', () => {
 });
 
 test('bölge antrenmanı seçilen kası çalıştırır', () => {
-  for (const muscle of Object.keys(MUSCLES)) {
+  for (const muscle of MUSCLES) {
     const workout = buildFocusWorkout(settings(), [muscle]);
     assert.ok(workout.items.length >= 2, muscle);
     for (const i of workout.items) assert.ok(EXERCISE_BY_ID[i.exerciseId].muscles.slice(0, 2).includes(muscle));

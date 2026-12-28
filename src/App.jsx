@@ -1,38 +1,53 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Navigation from './components/Navigation.jsx';
 import WorkoutPlayer from './components/WorkoutPlayer.jsx';
-import { EXERCISE_BY_ID } from './data/exercises.js';
-import { DEFAULT_SETTINGS } from './data/options.js';
 import { PLANS } from './data/plans.js';
+import { useAccount } from './hooks/useAccount.js';
 import { useStoredState } from './hooks/useStoredState.js';
+import { useUserData } from './hooks/useUserData.js';
+import { t } from './i18n/index.js';
+import { getLanguage, setLanguage } from './i18n/language.js';
+import { getExercise } from './lib/content.js';
 import { formatNumber, parseNumber } from './lib/format.js';
 import { buildFocusWorkout, getProgram } from './lib/generator.js';
 import { suggestNext } from './lib/progression.js';
 import PlansPage from './pages/PlansPage.jsx';
 import ProgramPage from './pages/ProgramPage.jsx';
-import ProgressPage from './pages/ProgressPage.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
 import TodayPage from './pages/TodayPage.jsx';
 
-const PAGES = { today: 'Bugün', plans: 'Planlar', program: 'Program', progress: 'İlerleme', settings: 'Ayarlar' };
+const PAGES = ['today', 'plans', 'program', 'progress', 'settings'];
 const MAX_WORKOUT_MINUTES = 180;
 
 export default function App() {
-  const [storedSettings, setSettings] = useStoredState('settings', DEFAULT_SETTINGS);
-  const [sessions, setSessions] = useStoredState('sessions', []);
-  const [weights, setWeights] = useStoredState('weights', []);
+  const { data, replaceData, updateSettings, addSession, deleteSession, addWeight, deleteWeight } = useUserData();
+  const { sessions, weights } = data;
+  // Program hesapları son girilen kiloyu da kullanır.
+  const settings = useMemo(() => ({ ...data.settings, bodyWeight: weights.at(-1)?.kg }), [data.settings, weights]);
+  const account = useAccount(data, replaceData);
   const [workout, setWorkout] = useStoredState('workout', null); // yarım kalan antrenman
-  const settings = useMemo(() => ({ ...DEFAULT_SETTINGS, ...storedSettings }), [storedSettings]);
 
+  const [language, setLanguageState] = useState(getLanguage);
   const [page, setPage] = useState(settings.planChosen ? 'today' : 'plans');
   const [focus, setFocus] = useState([]);
   const [pickedDay, setPickedDay] = useState(null);
-  const [summary, setSummary] = useState(null);
+  const [summary, setSummary] = useState(null); // { sets, heavier: hareket kimlikleri }
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = t('app.title');
+  }, [language]);
 
   const program = useMemo(() => getProgram(settings, sessions), [settings, sessions]);
   const today = focus.length
     ? buildFocusWorkout(settings, focus, program.block, program.deload)
-    : program.days[pickedDay ?? program.nextDay];
+    : (program.days[pickedDay ?? program.nextDay] ?? program.days[0]);
+
+  function changeLanguage(next) {
+    setLanguage(next);
+    setLanguageState(next); // bütün metinler yeni dille yeniden çizilir
+  }
 
   function openPage(id) {
     setPage(id);
@@ -40,20 +55,19 @@ export default function App() {
     window.scrollTo(0, 0);
   }
 
-  function updateSettings(changes) {
-    setSettings({ ...settings, ...changes });
+  function changeSettings(changes) {
+    updateSettings(changes);
     setPickedDay(null);
   }
 
   function selectPlan(goal) {
     const { days, time } = PLANS[goal];
-    updateSettings({ goal, days, time, planChosen: true, startedAt: Date.now(), swaps: {} });
+    changeSettings({ goal, days, time, planChosen: true, startedAt: Date.now(), swaps: {} });
     setFocus([]);
     openPage('today');
   }
 
-  const swapExercise = (key, exerciseId) =>
-    setSettings({ ...settings, swaps: { ...settings.swaps, [key]: exerciseId } });
+  const swapExercise = (key, exerciseId) => updateSettings({ swaps: { ...settings.swaps, [key]: exerciseId } });
 
   function toggleMuscle(muscle) {
     setFocus(focus.includes(muscle) ? focus.filter((m) => m !== muscle) : [...focus, muscle]);
@@ -62,7 +76,8 @@ export default function App() {
 
   function startWorkout() {
     setWorkout({
-      name: today.name,
+      templateId: today.templateId,
+      muscles: today.muscles,
       dayIndex: today.index,
       days: settings.days,
       deload: program.deload,
@@ -89,6 +104,7 @@ export default function App() {
   function finishWorkout(feel) {
     const now = Date.now();
     const minutes = Math.round((now - workout.startedAt) / 60000);
+    const { templateId, muscles, name, dayIndex, days, deload } = workout;
     const done = workout.items
       .map((item) => ({
         ...item,
@@ -100,26 +116,27 @@ export default function App() {
     const session = {
       id: `s${now}`,
       at: now,
-      name: workout.name,
-      dayIndex: workout.dayIndex,
-      days: workout.days,
-      deload: workout.deload,
+      templateId,
+      muscles,
+      name,
+      dayIndex,
+      days,
+      deload,
       feel,
       minutes: minutes < MAX_WORKOUT_MINUTES ? minutes : 0,
       exercises: done.map(({ exerciseId, plannedSets, sets }) => ({ exerciseId, plannedSets, sets })),
     };
     const nextSessions = [...sessions, session];
-    const heavier = done
-      .filter((item) => suggestNext(item, settings, nextSessions).increased)
-      .map((item) => EXERCISE_BY_ID[item.exerciseId].name);
-    const setCount = done.reduce((sum, item) => sum + item.sets.length, 0);
 
-    setSessions(nextSessions);
+    addSession(session);
     setWorkout(null);
     setFocus([]);
-    setSummary(
-      `${setCount} set yaptın. ${heavier.length ? `Gelecek sefer ağırlık artacak: ${heavier.join(', ')}.` : 'Gelecek hedeflerin bu kayda göre güncellendi.'}`,
-    );
+    setSummary({
+      sets: done.reduce((sum, item) => sum + item.sets.length, 0),
+      heavier: done
+        .filter((item) => suggestNext(item, settings, nextSessions).increased)
+        .map((item) => item.exerciseId),
+    });
     openPage('today');
   }
 
@@ -128,6 +145,7 @@ export default function App() {
       <main>
         <WorkoutPlayer
           workout={workout}
+          settings={settings}
           onChange={setWorkout}
           onFinish={finishWorkout}
           onQuit={() => setWorkout(null)}
@@ -137,15 +155,18 @@ export default function App() {
   }
 
   if (summary) {
+    const names = summary.heavier.map((id) => getExercise(id).name).join(', ');
     return (
       <main>
         <div className="hero">
           <div className="container">
             <div>
-              <h1>Antrenman kaydedildi</h1>
-              <p>{summary}</p>
+              <h1>{t('summary.title')}</h1>
+              <p>
+                {t('summary.sets', summary)} {names ? t('summary.heavier', { names }) : t('summary.updated')}
+              </p>
               <button className="action" onClick={() => setSummary(null)}>
-                Tamam
+                {t('common.ok')}
               </button>
             </div>
           </div>
@@ -157,7 +178,7 @@ export default function App() {
   const shared = { settings, sessions, program, onSwap: swapExercise };
   return (
     <>
-      <Navigation pages={PAGES} current={page} onChange={openPage} />
+      <Navigation pages={PAGES} current={page} onChange={openPage} onChangeLanguage={changeLanguage} />
       <main>
         {page === 'today' && (
           <TodayPage
@@ -181,7 +202,7 @@ export default function App() {
         {page === 'program' && (
           <ProgramPage
             {...shared}
-            onShuffle={() => updateSettings({ variation: (settings.variation + 1) % 6, swaps: {} })}
+            onShuffle={() => changeSettings({ variation: (settings.variation + 1) % 6, swaps: {} })}
             onPickDay={(index) => {
               openPage('today');
               setFocus([]);
@@ -190,23 +211,20 @@ export default function App() {
           />
         )}
         {page === 'progress' && (
-          <ProgressPage
-            sessions={sessions}
-            weights={weights}
-            settings={settings}
-            onAddWeight={(entry) =>
-              setWeights(
-                [...weights.filter((w) => w.date !== entry.date), entry].sort((a, b) => a.date.localeCompare(b.date)),
-              )
-            }
-            onDeleteWeight={(date) => setWeights(weights.filter((w) => w.date !== date))}
-            onDeleteSession={(id) => setSessions(sessions.filter((s) => s.id !== id))}
+          <ProfilePage
+            data={data}
+            account={account}
+            onChangeSettings={changeSettings}
+            onReplaceData={replaceData}
+            onAddWeight={addWeight}
+            onDeleteWeight={deleteWeight}
+            onDeleteSession={deleteSession}
           />
         )}
         {page === 'settings' && (
           <SettingsPage
             settings={settings}
-            onChange={updateSettings}
+            onChange={changeSettings}
             onOpenPlans={() => openPage('plans')}
             onOpenToday={() => openPage('today')}
           />

@@ -198,6 +198,11 @@ nav button[aria-current='page'] {
     padding-inline: 2px;
   }
 }
+nav button.language {
+  flex: none;
+  width: 48px;
+  color: var(--yellow);
+}
 /* Bugün */
 .hero {
   background: var(--red);
@@ -421,7 +426,42 @@ nav button[aria-current='page'] {
 .day-head button {
   flex: none;
 }
-/* İlerleme */
+/* Profil */
+.hero.profile-hero .container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 18px 36px;
+}
+.profile-hero dl {
+  display: flex;
+  gap: 28px;
+  margin: 0;
+}
+.profile-hero dt {
+  font-size: 14px;
+}
+.profile-hero dd {
+  margin: 0;
+  font:
+    700 28px/1.1 'Barlow Condensed',
+    'Arial Narrow',
+    sans-serif;
+}
+.details-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+.details-form button,
+.details-form p {
+  grid-column: 1 / -1;
+}
+.details-form button {
+  justify-self: start;
+}
+
 .bars {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
@@ -477,6 +517,12 @@ legend {
   background: var(--red);
   border-color: var(--red);
   color: #fff;
+}
+.guided > * + * {
+  margin-top: 12px;
+}
+.guided-start {
+  margin-block: 8px 12px;
 }
 /* Antrenman */
 .player {

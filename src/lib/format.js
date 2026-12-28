@@ -1,12 +1,16 @@
-export const formatNumber = (value) => String(value).replace('.', ',');
+import { getLanguage, LOCALES } from '../i18n/language.js';
+
+// Türkçede ondalık ayırıcı virgül, İngilizcede nokta.
+export const formatNumber = (value) => String(value).replace('.', getLanguage() === 'tr' ? ',' : '.');
 export const parseNumber = (text) => parseFloat(String(text).replace(',', '.'));
-export const capitalize = (text) => text.charAt(0).toLocaleUpperCase('tr') + text.slice(1);
+export const capitalize = (text) => text.charAt(0).toLocaleUpperCase(LOCALES[getLanguage()]) + text.slice(1);
 
-// ['a', 'b', 'c'] -> 'a, b ve c'
-export const joinWords = (words) =>
-  words.length > 1 ? `${words.slice(0, -1).join(', ')} ve ${words.at(-1)}` : (words[0] ?? '');
+// ['a', 'b', 'c'] -> 'a, b ve c' (and: 've')
+export const joinWords = (words, and) =>
+  words.length > 1 ? `${words.slice(0, -1).join(', ')} ${and} ${words.at(-1)}` : (words[0] ?? '');
 
-export const formatDate = (date) => new Date(date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+export const formatDate = (date) =>
+  new Date(date).toLocaleDateString(LOCALES[getLanguage()], { day: 'numeric', month: 'short' });
 
 export function toDateKey(date = new Date()) {
   const month = String(date.getMonth() + 1).padStart(2, '0');

@@ -1,47 +1,42 @@
-import { EXERCISE_BY_ID } from '../data/exercises.js';
-import { MUSCLES } from '../data/options.js';
-import { formatNumber } from '../lib/format.js';
+import { t } from '../i18n/index.js';
+import { getExercise } from '../lib/content.js';
 import { getCandidates, getSwapKey } from '../lib/generator.js';
 import { suggestNext } from '../lib/progression.js';
 import MoveRow from './MoveRow.jsx';
 
 // Programdaki bir hareket: set bilgisi, sıradaki hedef ve değiştirme seçeneği.
 export default function ExerciseRow({ item, day, program, settings, sessions, onSwap }) {
-  const exercise = EXERCISE_BY_ID[item.exerciseId];
+  const exercise = getExercise(item.exerciseId);
   const next = suggestNext(item, settings, sessions, program.deload);
   const inDay = new Set(day.items.map((i) => i.exerciseId));
   const options = getCandidates(item.pattern, settings).filter((e) => e.id === exercise.id || !inDay.has(e.id));
-  const muscles = exercise.muscles.map((m) => MUSCLES[m]).join(', ');
+  const details = [...exercise.muscles.map((m) => t(`muscle.${m}`)), ...(exercise.perSide ? [t('move.perSide')] : [])];
 
   return (
     <MoveRow
       move={exercise}
-      detail={muscles + (exercise.perSide ? ', her taraf' : '')}
+      detail={details.join(', ')}
       badge={
         <span className="sets">
           {item.sets} × {item.min}-{item.max}
-          {exercise.timed && ' sn'}
+          {exercise.timed && ` ${t('common.sec')}`}
         </span>
       }
     >
       <p className="tip">
-        {next.weight !== '' && (
-          <b>
-            {formatNumber(next.weight)} kg × {next.reps}.{' '}
-          </b>
-        )}
-        {next.message} Setler arası {item.rest} sn dinlen.
+        {next.weight !== '' && <b>{t('move.target', next)} </b>}
+        {t(next.message.key, next.message.params)} {t('move.rest', { seconds: item.rest })}
       </p>
       {options.length > 1 && (
         <label>
-          Hareketi değiştir
+          {t('move.swap')}
           <select
             value={exercise.id}
             onChange={(e) => onSwap(getSwapKey(settings, program.block, day.index, item.slot), e.target.value)}
           >
-            {options.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.name}
+            {options.map(({ id }) => (
+              <option key={id} value={id}>
+                {getExercise(id).name}
               </option>
             ))}
           </select>

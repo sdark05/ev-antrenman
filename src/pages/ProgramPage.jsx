@@ -1,32 +1,30 @@
 import ExerciseRow from '../components/ExerciseRow.jsx';
-import { PLANS } from '../data/plans.js';
+import { t } from '../i18n/index.js';
+import { getWorkoutName } from '../lib/content.js';
 
 export default function ProgramPage({ program, settings, sessions, onPickDay, onShuffle, onSwap }) {
   return (
     <section className="container">
       <div className="page-head">
         <div>
-          <h1>Haftalık program</h1>
+          <h1>{t('program.title')}</h1>
           <p className="muted">
-            {PLANS[settings.goal].name} planı. Haftada {settings.days} gün, {settings.time} dakikaya kadar. Hareketler 5
-            haftada bir yenilenir, her 5. hafta hafiftir.
+            {t('program.intro', { plan: t(`plan.${settings.goal}.name`), days: settings.days, time: settings.time })}
           </p>
         </div>
-        <button onClick={onShuffle}>Farklı hareketler seç</button>
+        <button onClick={onShuffle}>{t('program.shuffle')}</button>
       </div>
       <div className="days">
         {program.days.map((day) => (
           <div key={day.index}>
             <div className="day-head">
               <div>
-                <h3>
-                  {day.index + 1}. gün: {day.name}
-                </h3>
+                <h3>{t('program.day', { number: day.index + 1, name: getWorkoutName(day) })}</h3>
                 <span className="muted">
-                  {day.minutes} dakika{day.index === program.nextDay && ', sıradaki'}
+                  {t('program.minutes', { minutes: day.minutes, next: day.index === program.nextDay })}
                 </span>
               </div>
-              <button onClick={() => onPickDay(day.index)}>Bunu yap</button>
+              <button onClick={() => onPickDay(day.index)}>{t('program.pick')}</button>
             </div>
             {day.items.map((item) => (
               <ExerciseRow

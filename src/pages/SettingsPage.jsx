@@ -12,34 +12,34 @@ import {
   WEIGHT_STEPS,
 } from '../data/options.js';
 import { PLANS } from '../data/plans.js';
+import { t } from '../i18n/index.js';
+import { toOptions } from '../lib/content.js';
 import { formatNumber, parseNumber } from '../lib/format.js';
-
-const entries = Object.entries;
-const PREGNANCY_NOTE = ' Hamileysen ya da yeni doğum yaptıysan başlamadan önce doktoruna danış.';
+import { getExtraRest } from '../lib/profile.js';
 
 function DumbbellList({ dumbbells, onChange }) {
   const [text, setText] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(false);
   function add(event) {
     event.preventDefault();
     const kg = parseNumber(text);
-    if (!(kg > 0 && kg <= 100)) return setError('Dambıl kilosunu sayı olarak yaz, örneğin 5 ya da 7,5.');
+    const valid = kg > 0 && kg <= 100;
+    setError(!valid);
+    if (!valid) return;
     onChange([...new Set([...dumbbells, kg])].sort((a, b) => a - b));
     setText('');
-    return setError('');
   }
   return (
     <fieldset>
-      <legend>Elindeki dambıllar</legend>
+      <legend>{t('settings.dumbbells')}</legend>
       <p className="muted">
-        Tek bir dambılın kilosunu yaz. Uygulama yalnızca bu kiloları önerir.{' '}
-        {dumbbells.length ? 'Silmek için kiloya dokun.' : 'Boş bırakırsan aşağıdaki artış adımını kullanır.'}
+        {t('settings.dumbbellsHint')} {t(dumbbells.length ? 'settings.dumbbellsRemove' : 'settings.dumbbellsEmpty')}
       </p>
       <div className="options">
         {dumbbells.map((kg) => (
           <button
             key={kg}
-            aria-label={`${formatNumber(kg)} kg dambılı sil`}
+            aria-label={t('settings.dumbbellRemoveLabel', { weight: kg })}
             onClick={() => onChange(dumbbells.filter((w) => w !== kg))}
           >
             {formatNumber(kg)} kg ×
@@ -49,76 +49,81 @@ function DumbbellList({ dumbbells, onChange }) {
       <form className="inline-form" onSubmit={add}>
         <input
           inputMode="decimal"
-          placeholder="Örneğin 5"
-          aria-label="Dambıl kilosu"
+          placeholder={t('settings.dumbbellPlaceholder')}
+          aria-label={t('settings.dumbbellLabel')}
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
-        <button className="primary">Ekle</button>
+        <button className="primary">{t('common.add')}</button>
       </form>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{t('settings.dumbbellError')}</p>}
     </fieldset>
   );
 }
 
 export default function SettingsPage({ settings, onChange, onOpenPlans, onOpenToday }) {
-  const plan = PLANS[settings.goal];
+  const { mainReps, rest } = PLANS[settings.goal];
   const set = (key) => (value) => onChange({ [key]: value });
+  const sexHint = [t('settings.sexHint'), ...(settings.sex === 'female' ? [t('settings.pregnancy')] : [])].join(' ');
 
   return (
     <section className="container">
-      <h1>Program ayarları</h1>
-      <p className="muted intro">Bir seçimi değiştirdiğinde program hemen yeniden kurulur. Kayıtların silinmez.</p>
+      <h1>{t('settings.title')}</h1>
+      <p className="muted intro">{t('settings.intro')}</p>
       <div className="columns">
         <div>
           <fieldset>
-            <legend>Plan</legend>
+            <legend>{t('settings.plan')}</legend>
             <p className="muted">
-              {plan.name}: {plan.mainReps.join('-')} tekrar, ana hareketlerde {plan.rest} sn dinlenme.
+              {t('settings.planInfo', {
+                plan: t(`plan.${settings.goal}.name`),
+                reps: mainReps.join('-'),
+                rest: rest + getExtraRest(settings),
+              })}
             </p>
             <div className="options">
-              <button onClick={onOpenPlans}>Planı değiştir</button>
+              <button onClick={onOpenPlans}>{t('today.changePlan')}</button>
             </div>
           </fieldset>
           <OptionGroup
-            title="Cinsiyet"
-            hint={`Ağırlık verilecek bölgeyi ve ilk deneme ağırlıklarını önerir.${settings.sex === 'female' ? PREGNANCY_NOTE : ''}`}
-            options={entries(SEXES)}
+            title={t('settings.sex')}
+            hint={sexHint}
+            options={toOptions(SEXES, 'sex')}
             value={settings.sex}
             onChange={(sex) => onChange({ sex, emphasis: EMPHASIS_BY_SEX[sex], swaps: {} })}
           />
           <OptionGroup
-            title="Ağırlık verilecek bölge"
-            hint="Cinsiyete göre önerilir, istediğin gibi değiştirebilirsin."
-            options={entries(EMPHASES)}
+            title={t('settings.emphasis')}
+            hint={t('settings.emphasisHint')}
+            options={toOptions(EMPHASES, 'emphasis')}
             value={settings.emphasis}
             onChange={(emphasis) => onChange({ emphasis, swaps: {} })}
           />
           <OptionGroup
-            title="Günlük süre"
-            options={TIMES.map((t) => [t, `${t} dk`])}
+            title={t('settings.time')}
+            options={TIMES.map((time) => [time, `${time} ${t('common.min')}`])}
             value={settings.time}
             onChange={set('time')}
           />
           <OptionGroup
-            title="Haftada kaç gün"
-            hint="Gün sayısını değiştirmek programı 1. haftadan başlatır."
-            options={DAY_COUNTS.map((d) => [d, d])}
+            title={t('settings.days')}
+            hint={t('settings.daysHint')}
+            options={DAY_COUNTS.map((days) => [days, days])}
             value={settings.days}
             onChange={(days) => days !== settings.days && onChange({ days, startedAt: Date.now() })}
           />
           <OptionGroup
-            title="Seviye"
-            options={entries(LEVELS).map(([level, name]) => [Number(level), name])}
+            title={t('settings.level')}
+            options={toOptions(LEVELS, 'level')}
             value={settings.level}
             onChange={set('level')}
           />
         </div>
         <div>
           <OptionGroup
-            title="Ekipman"
-            hint="Hiçbirini seçmezsen vücut ağırlığıyla program kurulur."
-            options={entries(EQUIPMENT)}
+            title={t('settings.equipment')}
+            hint={t('settings.equipmentHint')}
+            options={toOptions(EQUIPMENT, 'equipment')}
             value={settings.equipment}
             onChange={set('equipment')}
           />
@@ -126,27 +131,23 @@ export default function SettingsPage({ settings, onChange, onOpenPlans, onOpenTo
             <DumbbellList dumbbells={settings.dumbbells} onChange={set('dumbbells')} />
           )}
           <OptionGroup
-            title="Ağırlık artış adımı"
-            hint={
-              settings.dumbbells.length
-                ? 'Dambıl kilolarını girdiğin için yalnızca sırt çantası hareketlerinde kullanılır.'
-                : 'Ağırlığında yapabildiğin en küçük artış.'
-            }
-            options={WEIGHT_STEPS.map((w) => [w, `${formatNumber(w)} kg`])}
+            title={t('settings.step')}
+            hint={t(settings.dumbbells.length ? 'settings.stepBackpack' : 'settings.stepHint')}
+            options={WEIGHT_STEPS.map((step) => [step, `${formatNumber(step)} kg`])}
             value={settings.weightStep}
             onChange={set('weightStep')}
           />
           <OptionGroup
-            title="Zorlamak istemediğin bölge"
-            hint="Bu bölgeye daha çok yük bindiren hareketler çıkarılır. Ağrın ya da sakatlığın varsa önce doktoruna veya fizyoterapistine danış."
-            options={entries(JOINTS)}
+            title={t('settings.avoid')}
+            hint={t('settings.avoidHint')}
+            options={toOptions(JOINTS, 'joint')}
             value={settings.avoid}
             onChange={set('avoid')}
           />
         </div>
       </div>
       <button className="action" onClick={onOpenToday}>
-        Antrenmanı gör
+        {t('plans.open')}
       </button>
     </section>
   );

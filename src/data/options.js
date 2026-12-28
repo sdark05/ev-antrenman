@@ -1,29 +1,21 @@
-// Arayüzde görünen seçenekler ve varsayılan ayarlar.
-export const MUSCLES = {
-  chest: 'göğüs',
-  shoulders: 'omuz',
-  biceps: 'pazu',
-  triceps: 'arka kol',
-  back: 'sırt',
-  core: 'karın',
-  quads: 'ön bacak',
-  glutes: 'kalça',
-  hamstrings: 'arka bacak',
-  calves: 'baldır',
-};
-export const EQUIPMENT = {
-  dumbbell: 'Dambıl',
-  band: 'Direnç bandı',
-  anchor: 'Kapı ankrajı',
-  bench: 'Sehpa',
-  chair: 'Sağlam sandalye',
-  bar: 'Barfiks barı',
-  backpack: 'Sırt çantası',
-};
-export const LEVELS = { 1: 'Başlangıç', 2: 'Orta', 3: 'İleri' };
-export const JOINTS = { knee: 'Diz', shoulder: 'Omuz', lowerBack: 'Bel', wrist: 'Bilek' };
-export const SEXES = { female: 'Kadın', male: 'Erkek', none: 'Belirtmek istemiyorum' };
-export const EMPHASES = { balanced: 'Dengeli', lower: 'Kalça ve bacak', upper: 'Üst vücut' };
+// Seçeneklerin kimlikleri. Ekranda görünen adları i18n klasöründedir.
+export const MUSCLES = [
+  'chest',
+  'shoulders',
+  'biceps',
+  'triceps',
+  'back',
+  'core',
+  'quads',
+  'glutes',
+  'hamstrings',
+  'calves',
+];
+export const EQUIPMENT = ['dumbbell', 'band', 'anchor', 'bench', 'chair', 'bar', 'backpack'];
+export const LEVELS = [1, 2, 3];
+export const JOINTS = ['knee', 'shoulder', 'lowerBack', 'wrist'];
+export const SEXES = ['female', 'male', 'none'];
+export const EMPHASES = ['balanced', 'lower', 'upper'];
 export const EMPHASIS_BY_SEX = { female: 'lower', male: 'upper', none: 'balanced' };
 export const TIMES = [30, 35, 40, 45];
 export const DAY_COUNTS = [2, 3, 4, 5, 6];
@@ -31,6 +23,8 @@ export const WEIGHT_STEPS = [1, 2, 2.5, 5];
 
 export const DEFAULT_SETTINGS = {
   planChosen: false,
+  name: '',
+  birthYear: 0, // 0: girilmedi
   goal: 'muscle',
   days: 4,
   time: 40,

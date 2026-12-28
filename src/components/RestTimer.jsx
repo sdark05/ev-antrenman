@@ -1,3 +1,5 @@
+import { t } from '../i18n/index.js';
+
 export default function RestTimer({ timer }) {
   if (!timer.running) return null;
   const minutes = Math.floor(timer.secondsLeft / 60);
@@ -9,8 +11,8 @@ export default function RestTimer({ timer }) {
           {minutes}:{seconds}
         </span>
         <span>{timer.label}</span>
-        <button onClick={() => timer.extend(15)}>+15 sn</button>
-        <button onClick={timer.stop}>Geç</button>
+        <button onClick={() => timer.extend(15)}>{t('timer.add')}</button>
+        <button onClick={timer.skip}>{t('timer.skip')}</button>
       </div>
     </div>
   );

@@ -445,7 +445,7 @@ export const POSES = {
   bab: {
     view: 'side',
     band: 'knees',
-    caption: 'Yan yatış, önden görünüş',
+    caption: 'sideLying',
     start: {
       hip: [108, 138],
       torso: -90,
@@ -949,7 +949,7 @@ export const POSES = {
     view: 'front',
     elbow: -1,
     hideFloor: true,
-    caption: 'Yüzüstü yatış, üstten görünüş',
+    caption: 'proneTop',
     start: {
       hip: [100, 86],
       torso: 0,
@@ -1177,7 +1177,7 @@ export const POSES = {
     view: 'front',
     dumbbell: 'front',
     torsoLength: 20,
-    caption: 'Gövde öne eğik, önden görünüş',
+    caption: 'bentFront',
     start: {
       hip: [100, 88],
       torso: 0,
@@ -1464,7 +1464,7 @@ export const POSES = {
   },
   spl: {
     view: 'side',
-    caption: 'Yan duruş, önden görünüş',
+    caption: 'sidePlank',
     start: {
       hip: [82, 140],
       torso: 67,
@@ -1529,7 +1529,7 @@ export const POSES = {
     view: 'front',
     dumbbell: 'horizontal',
     handsTogether: true,
-    caption: 'Oturarak, önden görünüş',
+    caption: 'seatedFront',
     start: {
       hip: [100, 130],
       torso: 0,
@@ -1743,7 +1743,7 @@ export const POSES = {
   armc: {
     view: 'front',
     prop: 'circles',
-    caption: 'Önden görünüş, ellerinle küçük daireler çiz',
+    caption: 'armCircles',
     start: {
       hip: [100, 86],
       torso: 0,
@@ -1769,7 +1769,7 @@ export const POSES = {
   },
   hipc: {
     view: 'front',
-    caption: 'Önden görünüş, kalçanla daire çiz',
+    caption: 'hipCircles',
     start: {
       hip: [92, 88],
       torso: 10,
@@ -1825,7 +1825,7 @@ export const POSES = {
     prop: 'doorFrame',
     elbow: -1,
     hold: true,
-    caption: 'Önden görünüş, gövdeni hafifçe öne ver',
+    caption: 'leanForward',
     start: {
       hip: [100, 86],
       torso: 0,
@@ -1925,6 +1925,48 @@ export const POSES = {
       },
       foot: [76, 89],
       farFoot: [98, 145],
+    },
+  },
+  legSwing: {
+    view: 'side',
+    prop: 'wall',
+    start: {
+      hip: [95, 86],
+      torso: 0,
+      hand: { angle: 5, reach: 40 },
+      farHand: { angle: 85, reach: 41 },
+      foot: [70, 138],
+      farFoot: [98, 145],
+      kneeBend: 0.3,
+    },
+    end: {
+      hip: [95, 86],
+      torso: 0,
+      hand: { angle: -10, reach: 40 },
+      farHand: { angle: 85, reach: 41 },
+      foot: [122, 135],
+      farFoot: [98, 145],
+      kneeBend: 0.3,
+    },
+  },
+  ankleRock: {
+    view: 'side',
+    prop: 'wall',
+    start: {
+      hip: [86, 91],
+      torso: 4,
+      hand: { angle: 88, reach: 42 },
+      foot: [108, 145],
+      farFoot: [62, 145],
+      farKneeBend: 0.2,
+    },
+    end: {
+      hip: [97, 98],
+      torso: 4,
+      hand: { angle: 88, reach: 34 },
+      foot: [108, 145],
+      farFoot: [62, 145],
+      farKneeBend: 0.2,
     },
   },
 };

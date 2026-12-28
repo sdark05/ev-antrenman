@@ -1,4 +1,5 @@
 import { MUSCLES } from '../data/options.js';
+import { t } from '../i18n/index.js';
 import { capitalize } from '../lib/format.js';
 
 const SKIN = '#8f1628';
@@ -28,12 +29,12 @@ export default function BodyMap({ active, selected, onToggle }) {
   });
   const pair = (muscle, x, dx, y, rx, ry) =>
     [-1, 1].map((side) => <ellipse key={side} cx={x + side * dx} cy={y} rx={rx} ry={ry} {...area(muscle)} />);
-  const names = [...active].map((m) => MUSCLES[m]).join(', ');
+  const names = [...active].map((m) => t(`muscle.${m}`)).join(', ');
 
   return (
     <div className="body-map">
-      <b>Çalışmak istediğin bölgeye dokun</b>
-      <svg viewBox="0 0 230 246" role="img" aria-label={`Çalışan kaslar: ${names}`}>
+      <b>{t('body.prompt')}</b>
+      <svg viewBox="0 0 230 246" role="img" aria-label={t('body.active', { muscles: names })}>
         <Silhouette x={FRONT} />
         <Silhouette x={BACK} />
         {pair('chest', FRONT, 11, 62, 10, 8)}
@@ -49,17 +50,17 @@ export default function BodyMap({ active, selected, onToggle }) {
         {pair('calves', BACK, 14.5, 186, 6.5, 14)}
         <g fill="#fff" fontSize="13" fontWeight="600" textAnchor="middle">
           <text x={FRONT} y="241">
-            Ön
+            {t('body.front')}
           </text>
           <text x={BACK} y="241">
-            Arka
+            {t('body.back')}
           </text>
         </g>
       </svg>
       <div className="chips">
-        {Object.entries(MUSCLES).map(([muscle, name]) => (
+        {MUSCLES.map((muscle) => (
           <button key={muscle} aria-pressed={selected.includes(muscle)} onClick={() => onToggle(muscle)}>
-            {capitalize(name)}
+            {capitalize(t(`muscle.${muscle}`))}
           </button>
         ))}
       </div>

@@ -1,6 +1,6 @@
+import { getStartingFactor } from './profile.js';
 import { EXERCISE_BY_ID } from '../data/exercises.js';
 import { LEVEL_MULTIPLIER, STARTING_WEIGHTS } from '../data/options.js';
-import { formatNumber } from './format.js';
 
 const lowestReps = (log) => Math.min(...log.sets.map((s) => s.reps));
 const heaviest = (log) => Math.max(...log.sets.map((s) => s.weight));
@@ -8,18 +8,28 @@ const heaviest = (log) => Math.max(...log.sets.map((s) => s.weight));
 function getStartingWeight(exercise, settings) {
   const weights = STARTING_WEIGHTS[exercise.pattern];
   if (settings.sex === 'none' || !weights || exercise.equipment.includes('backpack')) return null;
-  return Math.round(weights[settings.sex] * LEVEL_MULTIPLIER[settings.level]);
+  return Math.max(
+    1,
+    Math.round(weights[settings.sex] * LEVEL_MULTIPLIER[settings.level] * getStartingFactor(settings)),
+  );
 }
 
 // Son kayıtlara bakarak bir sonraki ağırlık ve tekrar hedefini belirler.
+// message: i18n anahtarı (next.*) ve parametreleri.
 export function suggestNext(item, settings, sessions, deload = false) {
   const exercise = EXERCISE_BY_ID[item.exerciseId];
-  const unit = exercise.timed ? 'sn' : 'tekrar';
+  const { min, max } = item;
+  const timed = Boolean(exercise.timed);
   const owned = exercise.weighted && !exercise.equipment.includes('backpack') ? settings.dumbbells : [];
   const closestOwned = (kg) => owned.filter((w) => w <= kg).at(-1) ?? owned[0];
   const step = settings.weightStep;
   const roundToStep = (kg) => Math.max(step, Math.round(kg / step) * step);
-  const result = (weight, reps, message, increased = false) => ({ weight: weight || '', reps, message, increased });
+  const result = (weight, reps, key, params, increased = false) => ({
+    weight: weight || '',
+    reps,
+    message: { key: `next.${key}`, params },
+    increased,
+  });
 
   const history = [...sessions]
     .filter((s) => !s.deload)
@@ -28,18 +38,17 @@ export function suggestNext(item, settings, sessions, deload = false) {
     .filter((h) => h.log?.sets.length);
 
   if (!history.length) {
-    if (!exercise.weighted)
-      return result('', item.min, `İlk sefer: ${item.min} ${unit} ile başla, formun bozulursa dur.`);
+    if (!exercise.weighted) return result('', min, 'firstTimed', { min, timed });
     const start = getStartingWeight(exercise, settings);
-    let hint = '';
     if (start)
-      hint = ` Denemeye ${owned.length ? formatNumber(closestOwned(start)) : `yaklaşık ${start}`} kg ile başla.`;
-    else if (owned.length) hint = ` En hafif dambılın ${formatNumber(owned[0])} kg; oradan başla.`;
-    return result(
-      '',
-      item.min,
-      `İlk sefer: ${item.min}-${item.max} tekrarda son 2 tekrarın zorladığı bir ağırlık seç.${hint}`,
-    );
+      return result('', min, 'firstTry', {
+        min,
+        max,
+        weight: owned.length ? closestOwned(start) : start,
+        exact: owned.length > 0,
+      });
+    if (owned.length) return result('', min, 'firstLightest', { min, max, weight: owned[0] });
+    return result('', min, 'firstWeighted', { min, max });
   }
 
   const [last, previous] = history;
@@ -49,65 +58,31 @@ export function suggestNext(item, settings, sessions, deload = false) {
 
   if (deload) {
     const lighter = loaded ? (owned.length ? closestOwned(weight * 0.85) : roundToStep(weight * 0.85)) : '';
-    return result(lighter, item.min, 'Hafif hafta: daha az set ve düşük yük. Toparlanıp güçlen.');
+    return result(lighter, min, 'deload');
   }
-  if (last.feel === 'hard') {
-    return result(weight, Math.max(item.min, Math.min(reps, item.max)), 'Geçen sefer zordu; yük aynı kalıyor.');
-  }
+  if (last.feel === 'hard') return result(weight, Math.max(min, Math.min(reps, max)), 'wasHard');
 
   const completed = last.log.sets.length >= last.log.plannedSets;
-  if (reps >= item.max && completed) {
+  if (reps >= max && completed) {
     if (loaded && owned.length) {
       const next = owned.find((w) => w > weight);
-      if (!next)
-        return result(
-          weight,
-          item.max,
-          `En ağır dambılın ${formatNumber(weight)} kg. Aynı ağırlıkla 3 saniyede in ya da daha zor bir harekete geç.`,
-        );
+      if (!next) return result(weight, max, 'heaviestDumbbell', { weight });
       const bigJump = next > weight * 1.3;
-      if (bigJump && reps < item.max + 3) {
-        return result(
-          weight,
-          reps + 1,
-          `Sonraki dambılın ${formatNumber(next)} kg, sıçrama büyük. Önce tüm setlerde ${item.max + 3} tekrara çık.`,
-        );
-      }
-      return result(
-        next,
-        item.min,
-        `Tüm setlerde ${reps} tekrar yaptın: ağırlık ${formatNumber(weight)} kg'dan ${formatNumber(next)} kg'a çıktı.`,
-        true,
-      );
+      if (bigJump && reps < max + 3) return result(weight, reps + 1, 'bigJump', { next, reps: max + 3 });
+      return result(next, min, 'nextDumbbell', { reps, weight, next }, true);
     }
-    if (loaded)
-      return result(
-        weight + step,
-        item.min,
-        `Tüm setlerde ${item.max} tekrara ulaştın: ağırlık ${formatNumber(step)} kg arttı.`,
-        true,
-      );
-    if (exercise.equipment.includes('band'))
-      return result('', item.max, 'Üst sınıra ulaştın: daha sert bir banda geç ya da bandı kısalt.');
-    if (exercise.timed)
-      return result(
-        '',
-        item.max,
-        'Üst sınıra ulaştın: aynı süreyi daha kontrollü yap ya da daha zor bir harekete geç.',
-      );
-    return result('', item.max, 'Üst sınıra ulaştın: 3 saniyede in ya da daha zor bir harekete geç.');
+    if (loaded) return result(weight + step, min, 'heavier', { max, step }, true);
+    if (exercise.equipment.includes('band')) return result('', max, 'harderBand');
+    return result('', max, timed ? 'harderHold' : 'harderReps');
   }
 
-  const struggledTwice = reps < item.min && previous && lowestReps(previous.log) < item.min;
+  const struggledTwice = reps < min && previous && lowestReps(previous.log) < min;
   if (struggledTwice && loaded) {
-    const lighter = owned.length
-      ? owned.filter((w) => w < weight).at(-1)
-      : weight > step
-        ? Math.min(roundToStep(weight * 0.9), weight - step)
-        : null;
-    if (lighter) return result(lighter, item.min, 'İki antrenmandır alt sınırın altındasın: ağırlık biraz düştü.');
+    const lighterByStep = weight > step ? Math.min(roundToStep(weight * 0.9), weight - step) : null;
+    const lighter = owned.length ? owned.filter((w) => w < weight).at(-1) : lighterByStep;
+    if (lighter) return result(lighter, min, 'lighter');
   }
 
-  const target = Math.max(item.min, Math.min(item.max, reps + (exercise.timed ? 5 : 1)));
-  return result(weight, target, `Geçen sefer en az ${reps} ${unit}. Bugünkü hedef ${target}.`);
+  const target = Math.max(min, Math.min(max, reps + (timed ? 5 : 1)));
+  return result(weight, target, 'target', { reps, target, timed });
 }

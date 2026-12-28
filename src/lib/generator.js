@@ -1,7 +1,6 @@
 import { EXERCISES, EXERCISE_BY_ID } from '../data/exercises.js';
+import { getExtraRest } from './profile.js';
 import { DAY_TEMPLATES, PLANS, SPLITS } from '../data/plans.js';
-import { MUSCLES } from '../data/options.js';
-import { capitalize, joinWords } from './format.js';
 
 export const WARM_UP_MINUTES = 5;
 export const COOL_DOWN_MINUTES = 3;
@@ -56,7 +55,7 @@ const toMinutes = (items) => Math.round(totalSeconds(items) / 60) + PREP_MINUTES
 
 export const getSwapKey = (settings, block, dayIndex, slot) => [settings.days, block, dayIndex, slot].join('_');
 
-function createItem(exercise, plan, slot, sets) {
+function createItem(exercise, plan, slot, sets, extraRest) {
   const main = isMain(exercise.pattern);
   const reps = main ? plan.mainReps : plan.accessoryReps;
   const [min, max] = exercise.pattern === 'cardio' ? CARDIO_RANGE : exercise.timed ? HOLD_RANGE : reps;
@@ -67,7 +66,7 @@ function createItem(exercise, plan, slot, sets) {
     main,
     min,
     max,
-    rest: main ? plan.rest : Math.min(plan.rest, 60),
+    rest: (main ? plan.rest : Math.min(plan.rest, 60)) + extraRest,
     sets,
   };
 }
@@ -120,7 +119,7 @@ export function buildWeek(settings, block = 0, deload = false) {
       const exercise = candidates.find((e) => e.id === swappedId) ?? rotated;
 
       const item = fitToTime(
-        createItem(exercise, plan, slot, defaultSets(pattern, settings.level)),
+        createItem(exercise, plan, slot, defaultSets(pattern, settings.level), getExtraRest(settings)),
         totalSeconds(items),
         limit,
       );
@@ -134,7 +133,7 @@ export function buildWeek(settings, block = 0, deload = false) {
       if (item.sets < 4 && totalSeconds(items) + secondsPerSet(item) <= limit) item.sets += 1;
     }
     if (deload) items = applyDeload(items);
-    return { index: dayIndex, name: template.name, items, minutes: toMinutes(items) };
+    return { index: dayIndex, templateId, items, minutes: toMinutes(items) };
   });
 }
 
@@ -173,7 +172,7 @@ export function buildFocusWorkout(settings, muscles, block = 0, deload = false) 
       const exercise = canSwap ? swapped : suggested;
 
       const item = fitToTime(
-        { ...createItem(exercise, plan, slot, Math.min(3, remaining)), muscle },
+        { ...createItem(exercise, plan, slot, Math.min(3, remaining), getExtraRest(settings)), muscle },
         totalSeconds(items),
         limit,
       );
@@ -196,7 +195,7 @@ export function buildFocusWorkout(settings, muscles, block = 0, deload = false) 
   }
   items.sort((a, b) => b.main - a.main);
   if (deload) items = applyDeload(items);
-  return { index: -1, name: capitalize(joinWords(muscles.map((m) => MUSCLES[m]))), items, minutes: toMinutes(items) };
+  return { index: -1, muscles, items, minutes: toMinutes(items) };
 }
 
 // Kayıtlara bakarak kaçıncı haftada olunduğunu ve sıradaki günü bulur.

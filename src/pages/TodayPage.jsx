@@ -1,25 +1,28 @@
 import BodyMap from '../components/BodyMap.jsx';
 import ExerciseRow from '../components/ExerciseRow.jsx';
 import { EXERCISE_BY_ID } from '../data/exercises.js';
-import { MUSCLES } from '../data/options.js';
 import { PLANS } from '../data/plans.js';
-import { capitalize, joinWords, startOfWeek, toDateKey } from '../lib/format.js';
+import { t } from '../i18n/index.js';
+import { getWorkoutName, listMuscles } from '../lib/content.js';
+import { startOfWeek, toDateKey } from '../lib/format.js';
 
 const RECOVERY_MS = 48 * 60 * 60 * 1000;
 
-function getPlanStatus(plan, program) {
-  if (program.week > plan.weeks)
-    return `${plan.name} planının ${plan.weeks} haftasını tamamladın. Devam edebilir ya da yeni bir plan seçebilirsin.`;
-  return `${plan.name} planı, ${program.week}/${plan.weeks}. hafta${program.deload ? ' (hafif hafta)' : ''}.`;
+function getPlanStatus(goal, program) {
+  const { weeks } = PLANS[goal];
+  const plan = t(`plan.${goal}.name`);
+  return program.week > weeks
+    ? t('today.planDone', { plan, weeks })
+    : t('today.planWeek', { plan, weeks, week: program.week, deload: program.deload });
 }
 
 function getWeekStatus(sessions, days) {
   const count = sessions.filter((s) => s.at >= startOfWeek().getTime()).length;
   const doneToday = sessions.some((s) => toDateKey(new Date(s.at)) === toDateKey());
-  let note = '';
-  if (doneToday) note = ' Bugünkü antrenman tamam; yarın devam edebilirsin.';
-  else if (count >= days) note = ' Haftalık hedefin doldu, bugün dinlenebilirsin.';
-  return `Bu hafta ${count}/${days} antrenman yaptın.${note}`;
+  const status = [t('today.week', { count, days })];
+  if (doneToday) status.push(t('today.doneToday'));
+  else if (count >= days) status.push(t('today.doneWeek'));
+  return status;
 }
 
 const trainedRecently = (muscle, sessions) =>
@@ -40,35 +43,35 @@ export default function TodayPage({
   onSwap,
   onOpenPlans,
 }) {
-  const plan = PLANS[settings.goal];
   const focused = focus.length > 0;
   const active = new Set(focused ? focus : workout.items.flatMap((i) => EXERCISE_BY_ID[i.exerciseId].muscles));
-  const tired = focus.filter((muscle) => trainedRecently(muscle, sessions)).map((m) => MUSCLES[m]);
+  const tired = focus.filter((muscle) => trainedRecently(muscle, sessions));
+  const summary = [
+    ...(settings.name ? [`${t('profile.hello', settings)}!`] : []),
+    t('today.summary', { minutes: workout.minutes, count: workout.items.length }),
+    focused ? t('today.focus', { plan: t(`plan.${settings.goal}.name`) }) : getPlanStatus(settings.goal, program),
+    ...(tired.length ? [t('today.tired', { muscles: listMuscles(tired) })] : []),
+    ...getWeekStatus(sessions, settings.days),
+  ];
 
   return (
     <>
       <div className="hero">
         <div className="container">
           <div>
-            <h1>{workout.name}</h1>
-            <p>
-              {workout.minutes} dakika, {workout.items.length} hareket.{' '}
-              {focused ? `Seçtiğin bölgeye özel antrenman, plan: ${plan.name}.` : getPlanStatus(plan, program)}{' '}
-              {tired.length > 0 &&
-                `${capitalize(joinWords(tired))} son 48 saatte çalıştı; bugün başka bir bölge seçmen toparlanman için daha iyi. `}
-              {getWeekStatus(sessions, settings.days)}
-            </p>
+            <h1>{getWorkoutName(workout)}</h1>
+            <p>{summary.join(' ')}</p>
             <div className="row">
               <button className="action" disabled={!workout.items.length} onClick={onStart}>
-                Antrenmanı başlat
+                {t('today.start')}
               </button>
               {focused ? (
                 <button className="ghost" onClick={onClearFocus}>
-                  Haftalık programa dön
+                  {t('today.backToProgram')}
                 </button>
               ) : (
                 <button className="ghost" onClick={onOpenPlans}>
-                  Planı değiştir
+                  {t('today.changePlan')}
                 </button>
               )}
             </div>
@@ -77,7 +80,7 @@ export default function TodayPage({
         </div>
       </div>
       <section className="container">
-        <h2>{focused ? 'Bu bölge için hareketler' : 'Bugünün hareketleri'}</h2>
+        <h2>{t(focused ? 'today.focusMoves' : 'today.moves')}</h2>
         {workout.items.map((item) => (
           <ExerciseRow
             key={item.slot}
@@ -89,13 +92,8 @@ export default function TodayPage({
             onSwap={onSwap}
           />
         ))}
-        {!workout.items.length && (
-          <p className="tip">Bu ayarlarla uygun hareket kalmadı. Ayarlardan ekipman ekle ya da başka bir bölge seç.</p>
-        )}
-        <p className="muted note">
-          Süreye 5 dakika ısınma ve 3 dakika esneme dahil. Harekete dokununca hareketli çizimi, anlatımı ve değiştirme
-          seçeneği açılır.
-        </p>
+        {!workout.items.length && <p className="tip">{t('today.empty')}</p>}
+        <p className="muted note">{t('today.note')}</p>
       </section>
     </>
   );
