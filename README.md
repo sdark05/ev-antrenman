@@ -1,5 +1,7 @@
 # Evde Antrenman Programı
 
+**Canlı demo:** https://ev-antrenman-87i7.netlify.app
+
 Hedefe, süreye ve eldeki ekipmana göre ev antrenmanı programını otomatik kuran React uygulaması.
 
 ## Özellikler
@@ -22,12 +24,12 @@ npm install
 npm run dev
 ```
 
-| Komut             | Ne yapar                                 |
-| ----------------- | ---------------------------------------- |
-| `npm run dev`     | Geliştirme sunucusunu açar               |
+| Komut             | Ne yapar                                  |
+| ----------------- | ----------------------------------------- |
+| `npm run dev`     | Geliştirme sunucusunu açar                |
 | `npm test`        | Program ve ilerleme testlerini çalıştırır |
-| `npm run build`   | Yayın sürümünü `dist` klasörüne derler   |
-| `npm run preview` | Derlenen sürümü yerelde gösterir         |
+| `npm run build`   | Yayın sürümünü `dist` klasörüne derler    |
+| `npm run preview` | Derlenen sürümü yerelde gösterir          |
 
 ## Klasör yapısı
 
